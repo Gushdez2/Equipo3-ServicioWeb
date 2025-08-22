@@ -5,8 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -25,11 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -50,13 +47,7 @@ data class Usuario(
     val email: String
 )
 
-// Clase que representa una estrella para el fondo
-data class Star(
-    var x: Float,
-    var y: Float,
-    var size: Float,
-    var speed: Float
-)
+// Elimina la clase Star y la función StarryBackground() completa, ya no son necesarias.
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -75,8 +66,12 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { padding ->
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        StarryBackground()
+                    // El Box ahora tiene un color de fondo oscuro en lugar del fondo estrellado
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF161B22)) // Un color similar al fondo oscuro de GitHub
+                    ) {
                         ListaUsuariosScreen(Modifier.padding(padding))
                     }
                 }
@@ -84,56 +79,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-// Composable para el fondo de pantalla estrellado
-@Composable
-fun StarryBackground() {
-    val numStars = 200
-    val stars = remember {
-        List(numStars) {
-            Star(
-                x = Random.nextFloat(),
-                y = Random.nextFloat(),
-                size = Random.nextFloat() * 2 + 1,
-                speed = Random.nextFloat() * 10 + 5
-            )
-        }
-    }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "star_transition")
-    val starYOffset by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 50000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ), label = "star_y_offset_animation"
-    )
-
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color(0xFF0D0D2A), Color(0xFF1B263B))
-            )
-        )
-
-        stars.forEach { star ->
-            star.y += starYOffset * star.speed / size.height
-            if (star.y > 1f) {
-                star.y = 0f
-                star.x = Random.nextFloat()
-                star.size = Random.nextFloat() * 2 + 1
-            }
-
-            drawCircle(
-                color = Color.White,
-                radius = star.size,
-                center = Offset(size.width * star.x, size.height * star.y)
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListaUsuariosScreen(modifier: Modifier = Modifier) {
